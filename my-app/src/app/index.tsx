@@ -1,12 +1,17 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { View, Text, TextInput, Button } from 'react-native';
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, User } from 'firebase/auth';
 import { auth } from '../../FirebaseConfig';
 
 export default function SignUp() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [user, setUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    return onAuthStateChanged(auth, setUser)
+  }, [])
 
   async function handleSignup() {
     try {
@@ -28,6 +33,15 @@ export default function SignUp() {
       console.log(err)
       setError("Couldn't sign in");
     }
+  }
+
+  if (user) {
+    return (
+      <View style={{flex: 1, justifyContent: 'center', padding: 24}}>
+        <Text>Signed in as { user.email }</Text>
+        <Button title="Sign out" onPress={() => signOut(auth)} />
+      </View>
+    )
   }
 
   return (
